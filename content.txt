@@ -1,0 +1,1667 @@
+
+FoodTrust Intelligence
+Unified Product Specification | Updated with Research-Driven Risk & Review Intelligence
+
+This document consolidates the product features, three user roles, backend data pipeline, risk grading methodology, review intelligence methodology, research-paper insights, traceability layer, architecture and proposed implementation priorities into a single reference.
+
+Our central approach: We are not building a simple restaurant rating application. We are building an evidence-driven food hygiene intelligence platform where official records, historical findings, consumer feedback, corroboration and corrective actions contribute to an explainable restaurant hygiene assessment.
+
+We will retain our original weighted risk formula, but improve how its individual components are computed using research-informed methods. We will also use the Amazon research papers to improve how review insights are extracted, grouped, named and summarized.
+
+1. Product Overview
+FoodTrust Intelligence
+Evidence-driven restaurant hygiene transparency and intelligence platform
+
+FoodTrust aggregates official food safety records, public reviews, news reports, restaurant responses and other relevant evidence to provide transparent restaurant hygiene indicators, inspection histories, AI-powered explanations and dining recommendations.
+
+The problem we address
+Consumers cannot easily assess the hygiene situation of restaurants using reliable and up-to-date evidence. Relevant information is fragmented across inspection records, government portals, news articles, online reviews and complaint systems.
+
+Restaurant owners lack a unified mechanism to respond to hygiene-related concerns, demonstrate corrective actions and monitor public feedback.
+
+Food safety officials may need structured workflows for managing inspection records, reports, verification and evidence.
+
+The solution
+A unified platform with three user roles:
+
+Customers: Discover restaurants, understand hygiene grades, explore inspection records, read intelligently categorized reviews and interact with multilingual AI.
+Restaurant Owners: Manage profiles, respond to reviews and queries, submit corrective-action evidence and monitor restaurant indicators.
+Food Safety Officials: Manage inspections, upload reports, review submissions, verify evidence and maintain structured records.
+The platform's central intelligence layer processes information and generates explainable hygiene indicators.
+
+2. User Roles and Applications
+2.1 Customer / Diner
+The customer application is designed around one central objective: helping a person make a more informed dining decision with minimal effort.
+
+A. Restaurant discovery
+Customers can access a restaurant through:
+
+Search by restaurant name.
+QR code scanning at the restaurant.
+Location-based restaurant discovery.
+Cuisine-based search.
+Natural language search.
+Examples of natural language queries:
+
+Best Chinese near me.
+Restaurants with Grade A hygiene near me.
+Restaurants with recent inspections.
+Cafes with fewer recent hygiene concerns.
+Restaurants with good hygiene and positive recent reviews.
+Biryani restaurants around Gachibowli.
+Location-based discovery: The application can request location permission and use the user's current coordinates to search nearby restaurants.
+
+Restaurant listing data: Cuisine, address, restaurant identity, operating hours and other listing information may be integrated through permitted restaurant discovery APIs, licensed data sources or other available sources. Swiggy and Zomato integrations would be explored only if suitable API access is available.
+
+The discovery engine will combine:
+
+Geographic distance.
+Restaurant cuisine.
+Restaurant metadata.
+Hygiene grade and risk indicator.
+Evidence freshness.
+Review summaries.
+User search preferences.
+The system must not rank restaurants solely based on hygiene grade if evidence coverage is incomplete.
+
+B. QR-based restaurant access
+Each restaurant can have a QR code linked to its public profile.
+
+The QR code may be placed:
+
+At the entrance.
+On tables.
+Near the billing counter.
+On menus.
+Scanning it opens the restaurant's hygiene profile directly without requiring the customer to search manually.
+
+C. Minimal restaurant profile
+The restaurant profile should be minimal and decision-oriented.
+
+Information	Display
+Restaurant name	Name and branding
+Address	Location and branch
+Cuisine	Cuisine categories
+Hygiene grade	A, B, C or D
+Risk indicator	0–100
+Grade explanation	Meaning of the grade
+Last inspection	Most recent available official inspection
+Evidence freshness	Recent, aging or outdated
+Evidence confidence	How complete and reliable the available evidence is
+Review summary	Overall customer feedback
+Hygiene review summary	Specifically extracted hygiene-related feedback
+Sources	Source attribution
+Owner responses	Responses to concerns
+The grade, evidence confidence and last inspection date should be visible without requiring users to navigate through multiple screens.
+
+D. Hygiene grading
+The platform proposes four letter grades based on a risk indicator from 0–100.
+
+A
+0–20
+
+Lower identified risk
+
+B
+21–40
+
+Moderate concerns
+
+C
+41–60
+
+Elevated concerns
+
+D
+61–100
+
+High identified risk
+
+Proposed prototype thresholds, not an official FSSAI grading scale or validated scientific classification.
+
+Interpretation:
+
+A: Lower risk based on available evidence.
+B: Moderate concerns or minor findings.
+C: Elevated concerns.
+D: Significant concerns based on available evidence.
+These grades are not guarantees of safety or proof that a restaurant is unsafe.
+
+The system must distinguish low risk from insufficient information. A restaurant with no inspection data must not automatically receive Grade A.
+
+E. Risk breakdown
+Customers should be able to click the grade to understand why it was assigned.
+
+The breakdown will show:
+
+Violation severity.
+Time-adjusted historical findings.
+Recurrence of verified findings.
+Corroborated concerns.
+Evidence confidence.
+Data completeness.
+Last official inspection.
+For example, the interface might explain:
+
+The risk indicator is primarily influenced by recurring findings in official inspection records. The latest available record is relatively recent. Additional hygiene-related concerns have been identified in public reviews, but they remain unverified and are not treated as official violations.
+
+The explanation should be generated from the underlying data and the scoring engine's outputs.
+
+F. Inspection timeline
+Every restaurant profile will include a Food Safety History section.
+
+The timeline will contain, where available:
+
+Official inspections.
+Inspection reports.
+Violation findings.
+Follow-up inspections.
+Enforcement actions.
+Corrective-action records.
+Verified updates.
+Relevant source-linked events.
+Each timeline entry displays:
+
+Date and timestamp.
+Source or inspection authority.
+Event type.
+Summary.
+Severity, where available.
+Document availability.
+Clicking a timeline event opens its detailed record.
+
+G. Original report viewer
+When a customer selects an inspection event:
+
+The original report opens.
+The report is viewable as a PDF or document.
+Relevant sections may be highlighted.
+The source and report date are displayed.
+The report can be downloaded where permitted.
+AI assistance is available alongside the report.
+The original report remains accessible. AI-generated explanations must not replace the original evidence.
+
+H. AI inspection report assistant
+The assistant provides an easy-to-understand explanation of official inspection reports.
+
+Capabilities:
+
+Report summarization.
+Violation explanation.
+Explanation of technical terms.
+Extraction of major findings.
+Statistics from the report.
+Explanation of corrective actions.
+Answers to questions grounded in the document.
+Source and page citations.
+Explanation of how findings contribute to the grade.
+Example queries:
+
+What were the main problems found during this inspection?
+Explain this report in simple Hindi.
+What does this violation mean?
+Was a follow-up inspection recorded?
+What was the most serious finding?
+What contributes to this restaurant's Grade C?
+I. Hindi and Urdu voice assistant
+The report assistant will support:
+
+English text and voice.
+Hindi text and voice.
+Urdu text and voice.
+Proposed pipeline:
+
+Customer speaks
+Speech Recognition
+Language Detection
+Retrieve Report Context
+AI Answer Generation
+Answer in Requested Language
+Text-to-Speech
+Voice Response
+The voice assistant must be grounded in the relevant inspection report and restaurant evidence, not general AI knowledge alone.
+
+J. Customer review experience
+The restaurant profile will include a review section with filtering and sorting similar to e-commerce review systems.
+
+Customers can filter:
+
+Top positive.
+Top critical.
+Most recent.
+Verified reviews.
+Reviews with images.
+Hygiene-related reviews.
+Reviews mentioning cleanliness.
+Reviews mentioning food quality.
+Reviews mentioning service.
+Each review displays:
+
+Rating.
+Review text.
+Date.
+User information as permitted.
+Images.
+Relevant tags.
+Verification label.
+Owner response.
+Source, where applicable.
+K. Review classification
+Reviews will be classified into topic categories using NLP.
+
+Potential categories:
+
+Category	Example topics
+Hygiene	Cleanliness, handwashing, sanitation
+Pest-related	Cockroaches, rodents, insects
+Food handling	Storage, handling, cross-contamination
+Food quality	Taste, freshness, quality
+Service	Staff behavior, waiting time
+Dining environment	Seating, tables, washrooms
+Other	Miscellaneous restaurant experience
+Sentiment classification:
+
+Reviews may also be classified as positive, neutral, negative or mixed, separately from their topic.
+
+A review may be negative about service but positive about hygiene. Therefore, overall sentiment should not be used as a proxy for hygiene concern.
+
+L. Review summary
+AI-generated review summaries will summarize actual reviews within an identified period.
+
+Example:
+
+Recent customers generally appreciate the food quality. Several reviews mention cleanliness of the dining area positively. A smaller number of recent reviews raise concerns about table cleanliness. These are customer reports and have not been independently verified.
+
+The summary should disclose:
+
+Review count.
+Time period.
+Relevant categories.
+Confidence or coverage, where useful.
+M. Review filtering and verification labels
+Potential review tags:
+
+Label	Meaning
+Verified visit	Visit verified through an available mechanism
+Image attached	Review contains images
+Recent	Review was submitted recently
+Hygiene-related	NLP classified review as hygiene-related
+Source-linked	Review is linked to a permitted external source
+Owner responded	Owner has replied
+Corroborated concern	Similar concern is independently supported
+Unverified	Claim is not independently established
+ML signals may be used to identify spam, duplicate reviews, suspicious patterns and image relevance.
+
+ML verification is not proof of authenticity. Automated labels should not falsely imply that a review has been verified by an official authority.
+
+N. External review sources
+Potential sources:
+
+Google Maps / Google reviews, subject to API permissions.
+Reddit.
+Public social media content, subject to platform access rules.
+News outlets.
+Restaurant owner responses.
+Platform-native customer reviews.
+Every external source should be attributed where permitted, with timestamps and source links.
+
+3. Restaurant Owner Application
+3.1 Restaurant Dashboard
+Restaurant owners will have a dedicated dashboard for managing their restaurant's profile, reviews, queries and hygiene-related submissions.
+
+The dashboard will display:
+
+Current grade.
+Risk indicator.
+Last official inspection.
+Recent reviews.
+Hygiene-related concerns.
+Review sentiment trends.
+Pending customer queries.
+Unanswered reviews.
+Corrective-action submissions.
+Grade and risk history.
+3.2 Review Management
+Restaurant owners can:
+
+View customer reviews.
+Filter reviews by date, rating, category and sentiment.
+Respond publicly.
+Flag reviews for moderation.
+Track unanswered reviews.
+View AI review summaries.
+Owners must not be allowed to remove genuine reviews or directly alter their hygiene grades.
+
+3.3 Customer Query Management
+Customers can submit queries concerning a restaurant.
+
+Owners can:
+
+View queries.
+Respond publicly.
+Respond privately where supported.
+Mark queries as resolved.
+Attach supporting documents.
+Potential queries:
+
+Has the previous inspection issue been addressed?
+What measures are followed for food storage?
+How frequently is the kitchen cleaned?
+What actions were taken following the reported concern?
+3.4 Corrective Action Submission
+Restaurant owners can submit evidence of improvements.
+
+Workflow:
+
+Owner selects a finding or concern.
+Owner describes the action taken.
+Owner uploads supporting evidence.
+Submission is timestamped.
+Submission is reviewed by an authorized reviewer.
+Verification status is updated.
+The restaurant profile reflects the response and verification status.
+Statuses:
+
+Submitted.
+Under review.
+Verified.
+Rejected.
+Requires additional evidence.
+Corrective actions do not automatically erase historical findings or reduce risk. Verified actions may influence future scoring according to predefined rules.
+
+3.5 Analytics
+Owners can view:
+
+Review sentiment trends.
+Hygiene complaint trends.
+Frequently mentioned issues.
+Review response rate.
+Customer satisfaction.
+Risk indicator trends.
+Inspection history.
+Corrective-action status.
+Comparisons with similar establishments, where statistically meaningful.
+4. Food Safety Official Application
+4.1 Official Dashboard
+The official dashboard will provide:
+
+Restaurant search.
+Inspection history.
+Report upload.
+Inspection record management.
+Pending corrective-action submissions.
+Evidence verification.
+Data quality management.
+Flagged information.
+4.2 Inspection Record Management
+Authorized officials can:
+
+Create inspection records.
+Upload reports.
+Enter structured findings.
+Record inspection date.
+Record authority information.
+Record violations and severity.
+Record corrective actions.
+Record follow-up inspections.
+Link findings to restaurant branches.
+Correct records with an auditable history.
+4.3 Report Processing
+Reports may be uploaded in PDF or image format.
+
+OCR and document-processing models may extract:
+
+Restaurant identification.
+Licence information, where available.
+Inspection date.
+Inspection authority.
+Violations.
+Severity.
+Corrective actions.
+Follow-up information.
+Relevant document sections.
+AI extraction must be reviewed before records are classified as verified official findings.
+
+4.4 Evidence Verification
+Officials or authorized reviewers can:
+
+Review corrective-action submissions.
+Review supporting documents and images.
+Verify actions.
+Reject submissions.
+Request additional evidence.
+Record timestamps.
+Maintain audit history.
+Link verification to the original finding.
+4.5 Audit Trail
+Official modifications will be recorded with:
+
+Actor.
+Timestamp.
+Action.
+Record affected.
+Previous and updated values, where applicable.
+Reason for change, where required.
+5. Research-Driven Risk Grading and Review Intelligence
+Our core algorithmic approach
+Evidence-weighted, temporally adjusted, recurrence-aware, independently corroborated risk scoring, combined with aspect-based review intelligence and explainable evidence processing.
+
+We will not replace our weighted risk formula with a single black-box ML model.
+
+Instead, we will retain the weighted scoring framework while using research-informed methods to improve:
+
+Violation severity.
+Temporal weighting.
+Historical recurrence.
+Rectification history.
+Hygiene complaint classification.
+Aspect-level review understanding.
+Review insight clustering.
+Evidence corroboration.
+Explainability.
+The grading system and the review intelligence system are related, but they are not the same system.
+
+Risk scoring determines the restaurant's hygiene risk indicator. Review intelligence determines what customers are reporting, what themes exist, how reviews are grouped and what insights can be summarized.
+
+Review intelligence may contribute signals to the risk calculation, but ordinary review sentiment should not directly determine hygiene risk.
+
+5.1 Research Papers Incorporated
+We will incorporate methodologies and research insights from the following four papers.
+
+Paper 1: Longitudinal Regulatory Data and Explainable ML
+
+Predicting Food Safety Problems Among Catering Service Operators Using Longitudinal Regulatory Data (2026)
+
+Longitudinal records, predictive features, model comparison, temporal evaluation, SHAP and recurrence analysis.
+
+Paper 2: Online Reviews and Public Health
+
+The role of online reviews in improving public health: evidence from restaurant hygiene inspections (2026)
+
+Hygiene-specific review classification, review-inspection linkage, supervised NLP and validation against inspection outcomes.
+
+Paper 3: InsightNet
+
+InsightNet: Structured Insight Mining from Customer Feedback
+
+Structured extraction of customer insights rather than treating feedback as unstructured text or a single sentiment score.
+
+Paper 4: Aspect Clustering and Naming
+
+Distantly Supervised Aspect Clustering and Naming for E-Commerce Reviews
+
+Aspect-oriented grouping of customer feedback, clustering of related review content and automatic naming of clusters.
+
+Research attribution: The methodologies below reflect the paper descriptions and research insights supplied for our project. The exact implementation details, benchmarks and claims should be confirmed against the full papers before being cited in our submission or presentation.
+
+5.2 Paper 1: Longitudinal Regulatory Data, LightGBM and SHAP
+Paper: Predicting Food Safety Problems Among Catering Service Operators Using Longitudinal Regulatory Data (2026).
+
+What the methodology contributes
+The described research builds longitudinal records of catering operators across successive inspections, rather than treating each inspection as an isolated record.
+
+It incorporates historical information such as:
+
+Historical violation rates.
+Consecutive violations.
+Past complaints.
+Rectification rates.
+Inspection history.
+Business characteristics.
+The described study evaluates multiple algorithms, including Logistic Regression, Random Forest, XGBoost, LightGBM and CatBoost.
+
+It also incorporates:
+
+Temporal train/test splitting.
+GroupKFold to reduce leakage between records.
+SHAP-based model explanations.
+Transition matrices for recurring violation categories.
+What we adopt
+We will use longitudinal evidence to make the risk indicator more meaningful.
+
+A. Consecutive violations
+Instead of simply counting violations across all historical inspections, we track whether similar violations occur repeatedly across successive inspections.
+
+Example:
+
+Inspection	Finding
+Inspection 1	Improper food storage
+Inspection 2	Improper food storage
+Inspection 3	Improper food storage
+Repeated verified findings should contribute more than isolated historical findings, subject to severity, time and rectification.
+
+B. Rectification history
+We track whether the restaurant:
+
+Submitted corrective actions.
+Completed corrective actions.
+Received verification.
+Repeated the same violation after rectification.
+Demonstrated improvement in subsequent inspections.
+This allows the scoring engine to distinguish between recurring problems and issues that were subsequently corrected and verified.
+
+C. Category-specific recurrence
+We track recurrence by violation category, such as:
+
+Food storage.
+Pest control.
+Sanitation.
+Handwashing.
+Food handling.
+Cross-contamination.
+Repeated findings within the same category can be more informative than the total number of unrelated findings.
+
+D. Time-aware analysis
+Historical findings will be weighted based on their age.
+
+Recent findings should have greater influence than older findings, unless the nature of the violation or evidence indicates that it remains relevant.
+
+E. Explainability
+We will maintain a breakdown of the factors contributing to each risk assessment.
+
+Potential explanation:
+
+The risk indicator is primarily influenced by recurring verified findings related to food storage. These findings occurred across multiple inspections. A subsequent corrective action was recorded, but the issue was also documented during a later inspection.
+
+This explanation should be generated from structured scoring information and actual records.
+
+F. Future predictive modelling
+Longitudinal data could eventually support predictive models using LightGBM or similar algorithms.
+
+However, predictive modelling will be a future extension, not the basis of the initial grade.
+
+We must first collect sufficient longitudinal data and define reliable outcome labels.
+
+5.3 Paper 2: NLP Hygiene Complaint Detection
+Paper: The role of online reviews in improving public health: evidence from restaurant hygiene inspections (2026).
+
+What the methodology contributes
+The described research combines online customer reviews with official restaurant inspection records.
+
+It uses manually labelled reviews to train a classifier that identifies hygiene-related complaints, rather than treating all negative reviews as hygiene concerns.
+
+The described approach includes:
+
+Hygiene-specific review classification.
+Review-to-restaurant matching.
+Review-to-inspection timeline matching.
+Regression analysis.
+Robustness checks using alternative models.
+Placebo analysis.
+What we adopt
+A. Hygiene-specific review classification
+The classifier should distinguish between generic negative reviews and actual hygiene-related concerns.
+
+Example:
+
+Review	Classification
+"The delivery took an hour."	Service
+"The food was too spicy."	Food quality
+"There were cockroaches near the table."	Hygiene, pest-related
+"The washroom was not clean."	Hygiene, sanitation
+"The staff was rude."	Service
+"The chicken was left unrefrigerated."	Hygiene, food handling, potential storage concern
+A negative review is not automatically a hygiene complaint.
+
+B. Issue-level extraction
+The NLP pipeline should identify the specific concern rather than merely outputting a sentiment score.
+
+For example, from:
+
+"I noticed flies near the food and the tables were not cleaned properly."
+
+The system should extract:
+
+Attribute	Extracted information
+Topic	Hygiene
+Issue 1	Pest-related concern
+Issue 2	Dining-area cleanliness
+Sentiment	Negative
+Evidence type	Customer report
+Verification	Unverified
+Timestamp	Review timestamp
+Source	Review source
+C. Review-inspection temporal matching
+Reviews can be mapped to inspection timelines to explore whether review signals align with documented findings.
+
+This should be used for analytical validation and evidence contextualization, not to assume that a review proves a violation.
+
+D. Restaurant responses as context
+Owner responses should be included in the evidence context.
+
+For example:
+
+Acknowledgment of a concern.
+Explanation of an issue.
+Claimed corrective action.
+Submission of evidence.
+Verified resolution.
+An owner response is not proof that a concern was resolved. Verified corrective actions should be distinguished from unverified responses.
+
+E. Classifier validation
+We will not rely solely on keywords such as "dirty", "cockroach", "bad" or "unclean".
+
+The hygiene classifier must be evaluated using labelled data, including cases where:
+
+A negative review is unrelated to hygiene.
+A hygiene concern is expressed indirectly.
+Multiple issues occur in the same review.
+A review is positive but mentions a concern.
+A review is ambiguous.
+A review contains sarcasm or contextual language.
+5.4 Paper 3: InsightNet, Structured Insight Mining from Customer Feedback
+Paper: InsightNet: Structured Insight Mining from Customer Feedback.
+
+What we want to adopt
+The central idea for our application is to move beyond a simple sentiment score and convert customer feedback into structured, actionable insights.
+
+Instead of producing only:
+
+70% positive, 20% negative, 10% neutral.
+
+We want the system to identify what customers are actually talking about, the specific issues, patterns and trends.
+
+Our structured insight representation
+Each extracted insight will have a structured representation.
+
+Field	Purpose
+Insight	Short, understandable summary
+Aspect	Category of customer feedback
+Sub-aspect	Specific issue
+Sentiment	Positive, negative, neutral or mixed
+Frequency	Number of relevant review mentions
+Time period	Period covered
+Evidence	Supporting reviews
+Source	Review source
+Confidence	Model confidence, where meaningful
+Verification status	Unverified, corroborated or officially verified, as applicable
+Example
+Suppose the system processes 300 reviews.
+
+It may identify:
+
+Structured insight	Review count	Sentiment
+Customers appreciate the taste of food	86	Positive
+Staff are perceived as courteous	52	Positive
+Several reviews mention dirty tables	17	Negative
+Some customers report flies near dining areas	9	Negative
+Customers mention long waiting times	32	Negative
+These are illustrative numbers.
+
+Hygiene-specific insight extraction
+For hygiene, the system should produce structured insights such as:
+
+Recurring concern regarding table cleanliness.
+Multiple reports mentioning pests near dining areas.
+Positive feedback about clean seating areas.
+Concerns about food temperature or storage.
+Concerns about washroom cleanliness.
+The extracted insight must retain its underlying review evidence.
+
+Customer-facing output
+The restaurant page could display:
+
+Customer Insights
+Food quality
+
+Most customers appreciate the taste and quality of the food.
+
+Cleanliness
+
+Several recent reviews mention concerns regarding table cleanliness.
+
+Service
+
+Customers generally report courteous staff, although some mention waiting times.
+
+Illustrative summary. Actual summaries must be generated from the restaurant's available reviews and disclose the relevant period.
+
+How this improves our platform
+Review summaries become more specific.
+Customers can identify recurring issues.
+Hygiene-related insights are separated from other aspects.
+Restaurant owners receive actionable feedback.
+Review summaries are linked to actual supporting reviews.
+Trends can be compared across time periods.
+5.5 Paper 4: Distantly Supervised Aspect Clustering and Naming for E-Commerce Reviews
+Paper: Distantly Supervised Aspect Clustering and Naming for E-Commerce Reviews.
+
+What we want to adopt
+The core methodological idea relevant to our platform is to organize reviews into groups based on the aspects or topics they discuss, and generate meaningful labels for those groups.
+
+Instead of treating every review as an independent piece of text, the system can identify recurring patterns across many reviews.
+
+Proposed pipeline
+Customer Reviews
+Preprocessing
+Review and Aspect Extraction
+Embeddings
+Aspect Clustering
+Cluster Naming
+Sentiment and TemporalAnalysis
+Structured Review Insights
+A. Review preprocessing
+Remove irrelevant noise.
+Normalize text.
+Handle multilingual content.
+Detect language.
+Identify duplicate or near-duplicate reviews.
+Preserve meaningful phrases and context.
+B. Aspect extraction
+Identify specific aspects mentioned in reviews.
+
+Examples:
+
+Cleanliness.
+Food storage.
+Pest control.
+Staff hygiene.
+Kitchen hygiene.
+Washroom cleanliness.
+Food freshness.
+Food quality.
+Service.
+Pricing.
+C. Embeddings
+Represent review segments or aspect-related phrases using embeddings.
+
+This allows semantically similar complaints to be grouped together even when different words are used.
+
+Example:
+
+"There were insects near the food."
+"I saw flies around the serving area."
+"Small bugs were present near the counter."
+These may express related pest concerns despite different wording.
+
+D. Aspect clustering
+Group related review segments using clustering techniques.
+
+Possible methods to evaluate:
+
+K-means.
+HDBSCAN.
+Hierarchical clustering.
+Embedding-based clustering.
+The method will depend on dataset size, cluster quality, noise and evaluation results.
+
+E. Cluster naming
+The system should assign meaningful labels to clusters.
+
+For example, a group of related reviews may be named:
+
+Pest-related concerns.
+Dining-area cleanliness.
+Food storage concerns.
+Handwashing concerns.
+Positive food quality.
+Service delays.
+Cluster names should be grounded in the actual grouped reviews.
+
+F. Cluster-level sentiment and trends
+Each cluster can be analyzed for:
+
+Sentiment.
+Frequency.
+Recency.
+Review sources.
+Independent evidence.
+Supporting review excerpts.
+Trends over time.
+Example
+Review Intelligence: Hygiene Themes
+Pest-related concerns
+
+Illustrative cluster, not actual restaurant data
+
+"There were flies near the food."
+
+"Saw insects around the dining area."
+
+"Small bugs near the counter."
+
+Automatically named aspect: Pest-related concerns
+Sentiment: Negative
+Verification: Customer reports, unverified
+
+G. Distant supervision for aspect classification
+The methodology may also inspire a scalable approach to creating training labels.
+
+Potential weak-label signals:
+
+Review keywords.
+Existing review category labels.
+Structured review metadata.
+Public review tags.
+Restaurant category information.
+Seed examples.
+Rules used to generate initial labels.
+Weak labels should be used carefully, because keyword-based labeling may produce noisy training data.
+
+The pipeline can use these labels to help build training datasets, followed by validation on manually labelled data.
+
+How this improves our platform
+Recurring review themes are identified automatically.
+Review summaries become more structured.
+Hygiene-specific topics are isolated.
+Customers can filter by aspect.
+Owners receive actionable insights.
+The system can identify trends over time.
+Large review volumes can be processed without manually reading each review.
+5.6 Combined Research Methodology
+The four papers inform two interconnected but distinct intelligence systems.
+
+System A: Hygiene Risk Grading
+Research-informed evidence processing
+
+Longitudinal official inspection data.
+Severity-based findings.
+Time-adjusted historical signals.
+Recurrence and consecutive violation analysis.
+Rectification and compliance history.
+Independent corroboration.
+Verified and unverified evidence separation.
+Explainable weighted risk scoring.
+System B: Review Intelligence
+Research-informed customer feedback analysis
+
+Review preprocessing and deduplication.
+Hygiene-specific complaint classification.
+Aspect extraction.
+Embedding-based clustering.
+Cluster naming.
+Structured insight mining.
+Sentiment and temporal analysis.
+Evidence-linked summaries.
+Integration: Review intelligence generates structured hygiene-related signals. These signals may contribute to the corroborated concern component of the risk model, subject to evidence quality, independence, confidence and predefined rules.
+
+The two systems must not collapse into one generic sentiment score.
+
+6. Improved Risk Scoring Methodology
+We retain the original formula.
+
+Restaurant Risk Indicator
+R
+=
+0.40
+V
++
+0.25
+T
++
+0.20
+F
++
+0.15
+C
+R=0.40V+0.25T+0.20F+0.15C
+All components are normalized to 0–100, where higher values indicate greater risk.
+
+Component	Weight	Primary source
+V: Violation Severity	40%	Official inspection findings
+T: Time-Adjusted Signal	25%	Historical evidence
+F: Frequency and Recurrence	20%	Longitudinal inspection records
+C: Corroborated Concern	15%	Independent evidence and review signals
+We are improving the computation of the components, rather than replacing the formula itself.
+
+6.1 V: Violation Severity (40%)
+This component represents the severity of verified food safety findings.
+
+Proposed prototype severity mapping
+Severity	Proposed score
+Critical	100
+Major	70
+Moderate	40
+Minor	15
+These are proposed prototype scores, not official FSSAI severity values or validated scientific weights.
+
+The severity mapping must be based on documented findings and transparent rules, ideally informed by official violation categories and relevant food safety regulations.
+
+Examples of potential categories:
+
+Improper food storage.
+Cross-contamination.
+Pest-related findings.
+Poor sanitation.
+Improper food handling.
+Hygiene-related equipment deficiencies.
+Other documented violations.
+The scoring engine must not assign severity from customer reviews alone.
+
+6.2 T: Time-Adjusted Signal (25%)
+Historical findings should not have equal influence regardless of age.
+
+We propose exponential temporal decay.
+
+T
+=
+∑
+i
+=
+1
+n
+S
+i
+e
+−
+λ
+d
+i
+N
+T
+T= 
+N 
+T
+​
+ 
+∑ 
+i=1
+n
+​
+ S 
+i
+​
+ e 
+−λd 
+i
+​
+ 
+ 
+​
+ 
+Where:
+
+S
+i
+S 
+i
+​
+  = severity of finding 
+i
+i.
+d
+i
+d 
+i
+​
+  = age of finding in days or a consistently defined time unit.
+λ
+λ = temporal decay parameter.
+N
+T
+N 
+T
+​
+  = normalization factor to produce a value between 0 and 100.
+Interpretation:
+
+Recent findings have greater influence.
+Older findings gradually lose influence.
+Severe findings may retain influence longer, depending on the chosen decay policy.
+Verified rectification and subsequent inspection results should be incorporated according to defined rules.
+The decay parameter must be selected through domain reasoning and calibration. We should not invent a scientifically validated decay rate without data.
+
+6.3 F: Frequency and Recurrence (20%)
+This component goes beyond counting total violations.
+
+It considers:
+
+Repeated verified violations.
+Consecutive inspections with findings.
+Recurrence of the same violation category.
+Historical violation rate.
+Rectification history.
+Repeat findings after corrective actions.
+Frequency of relevant findings within a defined historical window.
+Potential features:
+
+Feature	Meaning
+Historical violation rate	Percentage of inspections with findings
+Consecutive violations	Number of successive inspections with findings
+Category recurrence	Repetition of the same violation type
+Rectification history	Actions taken and verification
+Repeat-after-rectification	Whether a finding recurred after verified correction
+Inspection coverage	Number of inspection records available
+The exact combination of these features should be implemented using a transparent rule-based aggregation for the MVP.
+
+A later ML model could be evaluated on sufficiently large longitudinal data.
+
+Research-inspired improvement: A restaurant with repeated verified violations in the same category should be distinguishable from a restaurant with isolated findings, even if both have the same total number of findings.
+
+6.4 C: Corroborated Concern (15%)
+This component represents independent evidence supporting hygiene-related concerns.
+
+Potential inputs:
+
+Hygiene-specific customer reviews.
+Independent public reports.
+News reports.
+Relevant public complaints.
+Additional verified evidence.
+Evidence linked to documented findings.
+The NLP review intelligence pipeline extracts structured concerns.
+
+Signal	Example
+Hygiene issue	Cockroach sighting
+Aspect	Pest control
+Review sentiment	Negative
+Date	Review timestamp
+Source	Public review
+Verification	Unverified
+Corroboration	Independent supporting reports
+Duplicate status	Unique or duplicate
+Evidence confidence	Based on evidence quality and context
+Corroboration rules
+Duplicate reports should not be counted as independent corroboration.
+Copied news articles should not be treated as independent sources.
+Multiple reviews from the same event may be related rather than independent.
+Reviews must be separated from verified official findings.
+Source reliability and evidence quality must be considered.
+Review classifier confidence should not automatically imply credibility.
+Owner responses provide context but are not proof of resolution.
+Verified corrective actions should be tracked separately.
+The C component must not simply count negative reviews.
+
+It should consider the quality, independence, relevance, recency and corroboration of the evidence.
+
+6.5 Risk Score Normalization
+Each component must produce a value from 0 to 100.
+
+The normalization must be consistent across restaurants and across model versions.
+
+We need to avoid arbitrary normalization that makes a restaurant's grade change simply because another restaurant has more violations.
+
+The normalization method should be documented, tested and versioned.
+
+The weighted calculation produces:
+
+R
+∈
+[
+0
+,
+100
+]
+R∈[0,100]
+The letter grade is then assigned using our proposed prototype thresholds.
+
+Risk indicator	Grade
+0–20	A
+21–40	B
+41–60	C
+61–100	D
+The thresholds are provisional and will require validation.
+
+6.6 Evidence Confidence and Data Completeness
+A separate confidence indicator is essential.
+
+A risk score without an indication of evidence quality can be misleading.
+
+Two restaurants may have the same risk indicator but very different evidence coverage.
+
+Example:
+
+Restaurant	Risk indicator	Evidence
+Restaurant X	20	5 official inspections, recent records, documented findings
+Restaurant Y	20	No official inspection records, limited public information
+The risk indicator alone should not imply equivalent confidence.
+
+The platform should separately display:
+
+Evidence confidence.
+Data completeness.
+Last official inspection.
+Number of official records.
+Number of independent sources.
+Age of the available evidence.
+Unverified concerns.
+Verified corrective actions.
+We should not mathematically combine evidence confidence into the risk formula initially. It should remain a distinct indicator until we have sufficient data and a defensible methodology.
+
+7. Complete Backend Data Pipeline
+This is the consolidated pipeline that connects all data sources, evidence processing, research-informed NLP, risk scoring and customer-facing outputs.
+
+Public Data Sources
+Official Sources: FSSAI, FoSCoS,Telangana Food Safety, GHMC
+News: The Hindu, TOI,Telangana Today
+Reviews: Google, Reddit, SocialMedia
+Restaurant Responses andCorrective Actions
+Data Extraction andNormalization
+Restaurant Entity Resolution
+Deduplication and QualityChecks
+Evidence Classification
+Verified Official Findings
+Corroborated Signals
+Unverified Allegations
+Business Responses
+Positive Signals
+Risk Factor Processing
+V: Violation Severity
+T: Time-Adjusted Signal
+F: Recurrence and History
+C: Independent Corroboration
+Weighted Risk Model
+Risk Indicator: 0 to 100
+Letter Grade
+Review Intelligence Pipeline
+Hygiene ComplaintClassification
+Aspect Extraction
+Embedding and Clustering
+Cluster Naming
+Structured Insights andSummaries
+Restaurant Profile andEvidence Timeline
+Customer Application
+Restaurant Owner Dashboard
+Food Safety Official Dashboard
+Food Supply Traceability
+Evidence Confidence andCompleteness
+7.1 Data Source Layer
+Official sources
+FSSAI.
+FoSCoS.
+Telangana Food Safety.
+GHMC, where relevant.
+Public inspection records.
+Official enforcement information.
+News sources
+The Hindu.
+Times of India.
+Telangana Today.
+Other relevant news outlets.
+Reviews and public reports
+Google reviews, where permitted.
+Reddit.
+Public social media, where permitted.
+Customer-submitted reports.
+Platform-native reviews.
+Restaurant responses
+Corrective actions.
+Supporting evidence.
+Owner responses.
+Business information.
+7.2 Data Extraction and Normalization
+All inputs are processed into standardized records.
+
+Processing includes:
+
+APIs and permitted data collection.
+PDF extraction.
+OCR.
+News article extraction.
+Review extraction.
+Entity extraction.
+Restaurant matching.
+Branch resolution.
+Duplicate detection.
+Timestamp normalization.
+Source metadata.
+Structured findings extraction.
+Document processing.
+7.3 Evidence Classification
+Each record is classified according to its evidence type.
+
+Verified official findings.
+Corroborated signals.
+Unverified allegations.
+Business responses.
+Positive signals.
+The system retains provenance and the original source.
+
+7.4 Risk Factor Processing
+Evidence is processed into:
+
+V: Violation Severity.
+T: Time-Adjusted Signal.
+F: Frequency and Recurrence.
+C: Corroborated Concern.
+These are passed to the weighted scoring engine.
+
+7.5 Risk Score Calculation
+The scoring engine produces:
+
+Risk indicator from 0–100.
+Letter grade.
+Component breakdown.
+Model version.
+Evidence references.
+7.6 Review Intelligence
+The review pipeline produces:
+
+Hygiene-specific complaint classifications.
+Aspect labels.
+Sentiment.
+Review clusters.
+Cluster names.
+Structured insights.
+Review summaries.
+Temporal trends.
+Supporting review references.
+7.7 Restaurant Profile Repository
+The central repository stores:
+
+Restaurant information.
+Branch information.
+Grade.
+Risk indicator.
+Risk factor breakdown.
+Evidence confidence.
+Data completeness.
+Timeline.
+Official findings.
+Review intelligence.
+Owner responses.
+Verified corrective actions.
+Source attribution.
+Supply chain traceability records, where implemented.
+7.8 Final Applications
+The repository serves:
+
+Customer application.
+Restaurant owner dashboard.
+Food safety official dashboard.
+All three interfaces use the same central data source.
+
+8. Food Supply Chain Traceability Using Blockchain
+An additional feature to strengthen food transparency, separate from the risk grading engine.
+
+8.1 Objective
+Provide traceability of selected food ingredients and products from suppliers to restaurants, allowing restaurants to demonstrate the provenance of available ingredient records.
+
+This is a complementary transparency feature. Blockchain should not be used as a substitute for official hygiene inspections or as an input to the initial hygiene grade by default.
+
+8.2 Participants
+Producers.
+Farmers.
+Suppliers.
+Distributors.
+Warehouses.
+Restaurants.
+Authorized auditors.
+8.3 Workflow
+Producer or Supplier
+Create Product Batch
+Record Origin and SupportingEvidence
+Distributor Transfer
+Restaurant Receives Batch
+Record Receipt and Traceability
+Customer Views Traceability
+Supplier registers a batch.
+A unique batch identifier is created.
+Origin and supporting information are recorded.
+Distribution events are recorded.
+Restaurant receives and records the batch.
+Traceability records are verified where possible.
+Customers may view available information on the restaurant profile.
+8.4 Blockchain architecture
+A permissioned blockchain or blockchain-backed audit layer could record critical traceability events.
+
+Potential records:
+
+Batch identifier.
+Supplier identifier.
+Product category.
+Origin.
+Transfer events.
+Timestamp.
+Recipient.
+Document hash.
+Transaction hash.
+Verification status.
+On-chain:
+
+Traceability event hashes.
+Batch identifiers.
+Transfer records.
+Timestamped events.
+Supporting document hashes.
+Off-chain:
+
+PDFs.
+Images.
+Supplier documents.
+Sensitive business data.
+Personal data.
+The actual documents remain in secure storage. Their hashes and relevant event metadata are recorded on the blockchain.
+
+8.5 Customer-facing traceability
+Ingredient Traceability
+Rice (Traceable)
+
+Vegetables (Supplier recorded)
+
+Cooking oil (Partial records)
+
+Illustrative interface. Traceability indicates the availability and verification of provenance records, not proof of food safety.
+
+Customers could view:
+
+Supplier information.
+Product origin.
+Batch information.
+Supply chain events.
+Supporting documents, where permitted.
+Verification status.
+Blockchain preserves the integrity of records, not the truth of the original information. The source and authenticity of records still require appropriate verification.
+
+9. AI-Powered Intelligence Layer
+This is a shared AI layer across all three user applications.
+
+9.1 Restaurant profile summaries
+Generate explainable summaries from structured evidence.
+
+Example:
+
+This restaurant currently has a Grade B risk indicator based on available records. Its latest available official inspection was recorded in March 2026. The report documented a minor finding. A subsequent corrective-action submission is available, but verification is pending. Recent customer reviews are generally positive, although some mention cleanliness concerns.
+
+Illustrative example, not a real restaurant assessment.
+
+9.2 Review intelligence
+The review AI will:
+
+Classify hygiene-specific complaints.
+Extract aspects.
+Classify sentiment.
+Group related reviews.
+Name clusters.
+Summarize customer feedback.
+Identify recurring themes.
+Analyze trends.
+Detect possible duplicates.
+Link summaries to supporting reviews.
+9.3 Inspection report intelligence
+The report assistant will use retrieval-based document analysis.
+
+Potential architecture:
+
+PDF ingestion.
+OCR if required.
+Text extraction.
+Chunking.
+Embeddings.
+Vector search.
+Context retrieval.
+LLM generation.
+Citation and page references.
+9.4 Restaurant intelligence queries
+Customers may ask:
+
+Why does this restaurant have Grade C?
+What was the most serious finding?
+Has the issue been addressed?
+What does the report mean?
+Are there recent hygiene-related complaints?
+What are the recurring review concerns?
+How many official inspections are available?
+The AI must answer based on actual available data and identify when evidence is missing.
+
+10. Validation and Evaluation Strategy
+Research-informed methodologies must be validated, not merely implemented.
+
+We will evaluate the risk scoring system and review intelligence separately.
+
+10.1 Risk scoring evaluation
+Initially, the risk score is an evidence-based indicator, not a predictive probability of food poisoning.
+
+Potential evaluation:
+
+Consistency of severity mapping.
+Accuracy of violation extraction.
+Correct restaurant entity matching.
+Correctness of temporal decay.
+Recurrence detection accuracy.
+Rectification tracking accuracy.
+Duplicate evidence detection.
+Risk explanation correctness.
+Sensitivity analysis of weights.
+Robustness to missing records.
+Future predictive evaluation
+If sufficient longitudinal data and outcome labels become available, we may evaluate predictive models.
+
+Potential models:
+
+Logistic Regression.
+Random Forest.
+LightGBM.
+XGBoost.
+CatBoost.
+Potential evaluation methods:
+
+Temporal train/test split.
+GroupKFold or grouped validation by restaurant.
+Precision.
+Recall.
+F1 score.
+ROC-AUC.
+PR-AUC.
+Calibration.
+SHAP-based explainability.
+We should not claim that the current weighted formula predicts actual food poisoning probability. Such claims require outcome data and appropriate validation.
+
+10.2 Hygiene review classifier evaluation
+We need a manually labelled dataset containing reviews with categories such as:
+
+Hygiene-related.
+Non-hygiene-related.
+Pest-related.
+Food handling.
+Food storage.
+Sanitation.
+Contamination-related.
+Ambiguous.
+Evaluation:
+
+Precision.
+Recall.
+F1 score.
+Confusion matrix.
+Performance across languages.
+Performance across different review sources.
+For the risk model, precision for hygiene-specific classification may be particularly important because false accusations can damage businesses.
+
+However, we must also ensure adequate recall, since missing genuine concerns is harmful.
+
+10.3 Aspect extraction and clustering evaluation
+Evaluate:
+
+Aspect extraction precision and recall.
+Cluster coherence.
+Cluster purity.
+Semantic similarity.
+Cluster naming accuracy.
+Duplicate grouping accuracy.
+Human review of generated insights.
+Stability across different review batches.
+10.4 Review summarization evaluation
+Evaluate:
+
+Factual grounding.
+Coverage of major themes.
+Correct sentiment attribution.
+Correct frequency representation.
+Source attribution.
+Hallucination rate.
+Whether unverified claims are represented appropriately.
+10.5 Evidence corroboration evaluation
+Evaluate:
+
+Duplicate detection.
+Source independence.
+Evidence classification accuracy.
+Corroboration correctness.
+Temporal relevance.
+Source attribution.
+11. Security, Privacy and Moderation
+Role-based access control.
+Secure authentication.
+Restaurant ownership verification.
+Official account verification.
+Upload validation.
+File access controls.
+Rate limiting.
+Spam prevention.
+Review moderation.
+Audit trails.
+Source attribution.
+Privacy-conscious data collection.
+Data retention policies.
+Protection against malicious uploads.
+Prompt injection protection for external documents and articles.
+AI hallucination controls.
+Clear distinction between verified findings and allegations.
+Restaurant owners must not be able to alter official findings or manipulate grades directly.
+
+Customers must not be able to turn allegations into verified findings.
+
+Officials must have clearly defined permissions and auditable actions.
+
+12. Notifications
+Customers
+Updates to followed restaurants.
+New official inspection records.
+Verified corrective-action updates.
+Significant risk indicator changes.
+Restaurant Owners
+New reviews.
+Customer queries.
+New inspection records.
+Corrective-action verification updates.
+Dashboard alerts.
+Food Safety Officials
+Pending evidence submissions.
+Flagged records.
+Verification requests.
+Data quality issues.
+Notifications should be opt-in where appropriate and should not present unverified allegations as confirmed incidents.
+
+13. Proposed Technology Stack
+Layer	Technology
+Frontend	Next.js / React
+UI	Tailwind CSS
+Backend	FastAPI
+Database	PostgreSQL
+ORM	SQLAlchemy
+Authentication	JWT / secure sessions
+Background tasks	Celery
+Message broker	Redis
+Document storage	S3-compatible storage
+PDF processing	PyMuPDF
+OCR	Tesseract or suitable OCR service
+ML	Python, scikit-learn, PyTorch
+NLP	Transformer models and NLP libraries
+Embeddings	Suitable embedding model
+Vector search	pgvector
+Geospatial	PostGIS
+Maps	Google Maps or suitable mapping provider
+Blockchain	Hyperledger Fabric or suitable permissioned ledger
+Deployment	Docker
+Monitoring	Logs, metrics and error tracking
+Blockchain will be an optional independent module. The core platform must function without it.
+
+14. MVP Development Priorities
+The entire product is ambitious. We should build a coherent working system rather than attempt to implement everything superficially.
+
+Phase 1: Core MVP
+The minimum complete product
+
+Three user roles.
+Restaurant search.
+Restaurant profile.
+Risk indicator and A/B/C/D grade.
+Explainable risk breakdown.
+Basic weighted risk calculation.
+Inspection timeline.
+Inspection report viewer.
+AI report summary and Q&A.
+Customer reviews.
+Restaurant owner responses.
+Hygiene complaint classification.
+Basic sentiment analysis.
+Official report upload.
+Restaurant owner dashboard.
+Food safety official dashboard.
+Source attribution.
+Phase 2: Research-Informed Intelligence
+Longitudinal violation tracking.
+Consecutive violation detection.
+Category-specific recurrence.
+Time-adjusted evidence.
+Corrective-action tracking.
+Structured hygiene complaint extraction.
+Aspect-based review classification.
+Embedding-based clustering.
+Automatic cluster naming.
+Structured review insights.
+Review summaries.
+Evidence confidence.
+Data freshness.
+Corroboration processing.
+Hindi and Urdu AI assistant.
+Phase 3: Advanced Features
+Location-based discovery.
+Cuisine-based discovery.
+Natural language restaurant search.
+Advanced review image analysis.
+Review authenticity signals.
+Advanced evidence intelligence.
+Food supply chain traceability.
+Blockchain-backed audit records.
+Advanced analytics.
+Notifications.
+Predictive ML evaluation, if suitable data becomes available.
+15. The Final Methodology We Are Adopting
+FoodTrust Intelligence Methodology
+Evidence-weighted, temporally adjusted, recurrence-aware and independently corroborated hygiene risk scoring, combined with aspect-based NLP, structured insight mining and explainable evidence processing.
+
+Risk grading:
+
+Severity-aware official findings + temporal decay + violation recurrence + rectification history + independent corroboration.
+
+Review intelligence:
+
+Hygiene complaint detection + aspect extraction + clustering + automatic cluster naming + structured insights + temporal analysis.
+
+Evidence transparency:
+
+Original reports + source attribution + evidence confidence + freshness + verification status + explainable grades.
+
+What makes our approach different
+Severity-aware: Not all violations carry the same weight.
+Temporal: Recent evidence is more influential than stale evidence, according to a defined decay policy.
+Recurrence-aware: Repeated violations and consecutive inspection findings are tracked.
+Rectification-aware: Corrective actions and subsequent verification are considered without erasing history.
+Hygiene-specific NLP: Generic negative reviews are separated from actual hygiene-related concerns.
+Aspect-oriented: Reviews are grouped by specific concerns rather than treated as generic sentiment.
+Structured insight mining: Customer feedback becomes actionable, evidence-linked insights.
+Corroboration-aware: Independent sources are distinguished from duplicate reports.
+Explainable: The grade and its contributing factors can be understood.
+Evidence-confidence aware: The platform communicates the quality and completeness of available data.
+Multilingual: Report explanations and voice interaction can support Hindi and Urdu.
+Traceability-oriented: Optional food supply chain records can extend transparency beyond inspections.
+16. Final Product Vision
+FoodTrust Intelligence
+An evidence-driven food hygiene transparency platform.
+
+A platform connecting official inspection records, longitudinal food safety evidence, customer reviews, restaurant responses, structured review insights and traceable supply chain information into a unified restaurant intelligence system.
+
+Customers
+
+Make informed dining decisions using understandable hygiene grades, inspection timelines, review insights, AI explanations and restaurant discovery.
+
+Restaurant Owners
+
+Manage reviews, respond to concerns, submit corrective actions and monitor their restaurant's transparency profile.
+
+Food Safety Officials
+
+Manage inspections, reports, verification workflows, evidence and structured records.
+
+Intelligence Layer
+
+Combine structured evidence, longitudinal analysis, explainable risk scoring, NLP, aspect clustering, structured insight mining, geospatial discovery and optional blockchain traceability.
+
+The single source of truth for our project is now this consolidated specification.
+
+Our central design principle is that the platform does not claim to know whether a restaurant's food is objectively safe at a particular moment. It provides an explainable, evidence-based hygiene risk indicator, identifies patterns in available evidence, distinguishes verified findings from unverified claims, and makes that information accessible to customers, businesses and officials.
+
+The formula remains our foundation. The research papers improve how we extract, process, weigh, interpret and explain the evidence behind it.
+
