@@ -24,6 +24,10 @@ function displayableCertifications(restaurant: RestaurantRecord) {
   });
 }
 
+function certificationLabel(certification: RestaurantRecord["certifications"][number]) {
+  return certification.demonstrationOnly ? `Sample ${certification.name}` : certification.name;
+}
+
 function distanceFrom(position: [number, number], restaurant: RestaurantRecord) {
   if (restaurant.latitude === null || restaurant.longitude === null) return Number.POSITIVE_INFINITY;
   const radians = (degrees: number) => degrees * Math.PI / 180;
@@ -91,18 +95,40 @@ function MoveToUserLocation({
 }
 
 function MapControls({
-  userPosition,
-  onReset
+  onReset,
+  onLocationRequest,
+  onLocationFound,
+  onLocationUnavailable
 }: {
-  userPosition: [number, number] | null;
   onReset: () => void;
+  onLocationRequest: () => void;
+  onLocationFound: (position: [number, number]) => void;
+  onLocationUnavailable: () => void;
 }) {
   const map = useMap();
+  const locateUser = () => {
+    if (!navigator.geolocation) {
+      onLocationUnavailable();
+      return;
+    }
+    onLocationRequest();
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const coordinates: [number, number] = [position.coords.latitude, position.coords.longitude];
+        onLocationFound(coordinates);
+        map.flyTo(coordinates, 14, { duration: 0.65 });
+      },
+      onLocationUnavailable,
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 0 }
+    );
+  };
   return <div className="map-controls" aria-label="Map controls">
     <button aria-label="Zoom in" title="Zoom in" onClick={() => map.zoomIn()}>+</button>
     <button aria-label="Zoom out" title="Zoom out" onClick={() => map.zoomOut()}>−</button>
     <span />
-    <button aria-label="Locate me" title="Locate me" onClick={() => map.flyTo(userPosition ?? HYDERABAD, userPosition ? 14 : 12, { duration: 0.65 })}>⌖</button>
+    <button aria-label="Locate me" title="Locate me" onClick={locateUser}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 21.5 12 17l7.5 4.5L12 2.5Z" /></svg>
+    </button>
     <button aria-label="Reset map to Hyderabad" title="Reset map to Hyderabad" onClick={() => { map.flyTo(HYDERABAD, 12, { duration: 0.65 }); onReset(); }}>↺</button>
   </div>;
 }
@@ -186,7 +212,10 @@ function MapSurface({
   setTileLoading,
   setTileError,
   onSelect,
-  onReset
+  onReset,
+  onLocationRequest,
+  onLocationFound,
+  onLocationUnavailable
 }: {
   restaurants: RestaurantRecord[];
   selected: RestaurantRecord | null;
@@ -198,6 +227,9 @@ function MapSurface({
   setTileError: (failed: boolean) => void;
   onSelect: (restaurant: RestaurantRecord) => void;
   onReset: () => void;
+  onLocationRequest: () => void;
+  onLocationFound: (position: [number, number]) => void;
+  onLocationUnavailable: () => void;
 }) {
   return <div className="leaflet-map-frame">
     <MapContainer center={HYDERABAD} zoom={12} scrollWheelZoom zoomControl={false} className="leaflet-map">
@@ -212,10 +244,15 @@ function MapSurface({
         }}
       />
       <ClusteredMarkers restaurants={restaurants} selectedId={selectedId} onSelect={onSelect} />
-      {userPosition && <CircleMarker center={userPosition} radius={7} pathOptions={{ color: "#fff", weight: 3, fillColor: "#D14836", fillOpacity: 1 }} />}
+      {userPosition && <CircleMarker center={userPosition} radius={7} pathOptions={{ className: "user-location-dot", color: "#fff", weight: 3, fillColor: "#3b82f6", fillOpacity: 1 }} />}
       <MoveToRestaurant restaurant={selected} />
       <MoveToUserLocation position={userPosition} selected={selected} />
-      <MapControls userPosition={userPosition} onReset={onReset} />
+      <MapControls
+        onReset={onReset}
+        onLocationRequest={onLocationRequest}
+        onLocationFound={onLocationFound}
+        onLocationUnavailable={onLocationUnavailable}
+      />
     </MapContainer>
     {tileLoading && <div className="tile-loading"><span className="loading-spinner" /> Loading map tiles</div>}
   </div>;
@@ -294,6 +331,12 @@ export default function RestaurantLeafletMap({
         setTileError={setTileError}
         onSelect={chooseRestaurant}
         onReset={resetMap}
+        onLocationRequest={() => setLocationState("checking")}
+        onLocationFound={(position) => {
+          setUserPosition(position);
+          setLocationState("located");
+        }}
+        onLocationUnavailable={() => setLocationState("fallback")}
       />
       <div className="map-search-wrap">
       <form className="map-search" onSubmit={(event) => {
@@ -325,7 +368,7 @@ export default function RestaurantLeafletMap({
       </div>}
       </div>
       <div className="map-top-status">
-        <span className={`data-mode ${dataSource}`}>{dataSource === "api" ? "Live restaurant data" : "Illustrative data"}</span>
+        <span className={`data-mode ${dataSource}`}>{dataSource === "api" ? "Live restaurant data" : "Sample restaurant data"}</span>
         <span className="location-status">{locationState === "checking" ? "Detecting your location…" : locationState === "located" ? "Near your location" : "Showing Hyderabad · location unavailable"}</span>
       </div>
       {tileError && <div className="tile-error" role="status">Map tiles could not load. Check your connection or retry.<button onClick={() => { setTileLoading(true); setTileError(false); setTileRetry((value) => value + 1); }}>Retry</button></div>}
@@ -340,7 +383,7 @@ export default function RestaurantLeafletMap({
           <span>{selected.reviewCount ? `★ ${selected.rating.toFixed(1)}` : "No ratings"}</span>
           <span>{selected.grade ? `Grade ${selected.grade}` : "Grade not listed"}</span>
           {selectedCertifications.length > 0
-            ? selectedCertifications.map((certification, index) => <span className={`certificate-badge${certification.demonstrationOnly ? " demo" : ""}`} key={`${certification.name}-${index}`}>{certification.demonstrationOnly ? "FSSAI certificate · demo" : certification.name}</span>)
+            ? selectedCertifications.map((certification, index) => <span className={`certificate-badge${certification.demonstrationOnly ? " sample" : ""}`} key={`${certification.name}-${index}`}>{certificationLabel(certification)}</span>)
             : <span>No verified certificate listed</span>}
         </div>
         <button className="selected-card-action" onClick={() => onOpenProfile(selected.id)}>View restaurant details <span>→</span></button>
@@ -356,7 +399,7 @@ export default function RestaurantLeafletMap({
             <strong>{restaurant.name}</strong>
             <span className="nearby-restaurant-rating">{restaurant.reviewCount ? `★ ${restaurant.rating.toFixed(1)}` : "No ratings"}</span>
             <span className="nearby-restaurant-certifications">{certifications.length
-              ? certifications.map((certification, index) => <span className={`certificate-badge${certification.demonstrationOnly ? " demo" : ""}`} key={`${certification.name}-${index}`}>{certification.demonstrationOnly ? "FSSAI certificate · demo" : certification.name}</span>)
+              ? certifications.map((certification, index) => <span className={`certificate-badge${certification.demonstrationOnly ? " sample" : ""}`} key={`${certification.name}-${index}`}>{certificationLabel(certification)}</span>)
               : "No verified certificate listed"}</span>
             <span className="nearby-restaurant-area">{restaurant.area}</span>
           </button>;

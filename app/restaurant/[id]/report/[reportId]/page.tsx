@@ -18,6 +18,7 @@ export default function InspectionReportPage() {
   const router = useRouter();
   const [restaurant, setRestaurant] = useState<RestaurantDetailResponse["restaurant"] | null>(null);
   const [evidence, setEvidence] = useState<EvidenceRecord | null>(null);
+  const [dataSource, setDataSource] = useState<RestaurantDetailResponse["dataSource"] | null>(null);
   const [error, setError] = useState("");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
@@ -39,6 +40,7 @@ export default function InspectionReportPage() {
         if (!selectedEvidence) throw new Error("This inspection record is not available.");
         setRestaurant(record);
         setEvidence(selectedEvidence);
+        setDataSource(payload.dataSource);
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Inspection record could not be loaded.");
@@ -71,11 +73,17 @@ export default function InspectionReportPage() {
             ? "اس ریکارڈ کے خلاصے میں شدت کی سطح درج نہیں۔"
             : "No severity level is assigned in this record summary.";
     } else if (normalized.includes("official") || normalized.includes("verified") || normalized.includes("source")) {
-      response = language === "हिन्दी"
-        ? "यह जुड़े हुए डेटा में आधिकारिक निरीक्षण रिकॉर्ड है। सूचीबद्ध स्रोत: " + evidence.sourceName + "।"
-        : language === "اردو"
-          ? "یہ منسلک ڈیٹا میں سرکاری معائنے کا ریکارڈ ہے۔ درج شدہ ماخذ: " + evidence.sourceName + "۔"
-          : "This item is an official inspection record in the connected dataset. The listed source is " + evidence.sourceName + ".";
+      response = dataSource === "illustrative"
+        ? language === "हिन्दी"
+          ? "यह इस इंटरफ़ेस में एक नमूना रिकॉर्ड है; सूचीबद्ध स्रोत का नाम भी नमूना डेटा का हिस्सा है और स्वतंत्र रूप से सत्यापित नहीं है।"
+          : language === "اردو"
+            ? "یہ اس انٹرفیس میں ایک نمونہ ریکارڈ ہے؛ درج شدہ ماخذ کا نام بھی نمونہ ڈیٹا کا حصہ ہے اور آزادانہ طور پر تصدیق شدہ نہیں۔"
+            : "This is a sample record in this interface; its listed source name is part of the sample data and has not been independently verified."
+        : language === "हिन्दी"
+          ? "यह जुड़े हुए डेटा में आधिकारिक निरीक्षण रिकॉर्ड है। सूचीबद्ध स्रोत: " + evidence.sourceName + "।"
+          : language === "اردو"
+            ? "یہ منسلک ڈیٹا میں سرکاری معائنے کا ریکارڈ ہے۔ درج شدہ ماخذ: " + evidence.sourceName + "۔"
+            : "This item is an official inspection record in the connected dataset. The listed source is " + evidence.sourceName + ".";
     } else if (normalized.includes("risk") && restaurant?.riskScore !== null && restaurant?.riskScore !== undefined) {
       response = language === "हिन्दी"
         ? `जुड़े रेस्तरां रिकॉर्ड में दृश्य जोखिम संकेतक ${restaurant.riskScore}/100 है। यह इस निरीक्षण सारांश से अलग है और आधिकारिक वर्गीकरण नहीं है।`
@@ -104,6 +112,7 @@ export default function InspectionReportPage() {
   if (error) return <main className="report-page"><Link className="quiet-button" href="/">← Back to map</Link><section className="profile-state-card" role="alert"><h1>Inspection record unavailable</h1><p>{error}</p></section></main>;
   if (!restaurant || !evidence) return <main className="report-page"><span className="loading-spinner" /><p>Loading inspection record…</p></main>;
   const attachedPdf = evidence.sourceUrl && /\.pdf(?:$|[?#])/i.test(evidence.sourceUrl) ? evidence.sourceUrl : null;
+  const sampleData = dataSource === "illustrative";
 
   return <main className="report-page">
     <header className="profile-app-header">
@@ -111,14 +120,14 @@ export default function InspectionReportPage() {
       <button className="profile-back-link" onClick={() => router.push(`/restaurant/${encodeURIComponent(restaurant.id)}`)}>← Restaurant details</button>
     </header>
     <div className="report-page-content">
-      <div className="report-page-heading"><div><p className="profile-overline">OFFICIAL INSPECTION RECORD · {restaurant.area.toUpperCase()}</p><h1>{restaurant.name}</h1><p>{evidence.date} · {evidence.sourceName}</p></div><span className="official-verified-tag">✓ {evidence.verification === "officially-verified" ? "Official record" : "Source record"}</span></div>
+      <div className="report-page-heading"><div><p className="profile-overline">{sampleData ? "SAMPLE INSPECTION RECORD" : "OFFICIAL INSPECTION RECORD"} · {restaurant.area.toUpperCase()}</p><h1>{restaurant.name}</h1><p>{evidence.date} · {evidence.sourceName}</p></div><span className={sampleData ? "sample-record-tag" : "official-verified-tag"}>{sampleData ? "Sample record" : evidence.verification === "officially-verified" ? "✓ Official record" : "Source record"}</span></div>
       <div className="report-workbench">
         <section className="report-record-panel">
           <div className="report-panel-heading"><div><span className="report-file-icon">▤</span><span><strong>Inspection findings</strong><small>Record summary · {evidence.date}</small></span></div>{evidence.sourceUrl && <a href={evidence.sourceUrl} target="_blank" rel="noreferrer">Open source ↗</a>}</div>
           <div className="report-record-content">
             {attachedPdf && <iframe className="report-pdf-preview" src={attachedPdf} title={`Inspection report PDF for ${restaurant.name} dated ${evidence.date}`} />}
-            <div className="report-record-notice"><strong>Source summary</strong><span>This view shows the finding information available in the connected record. It is not a copy of the original report document.</span></div>
-            <dl className="report-record-fields"><div><dt>Restaurant</dt><dd>{restaurant.name}</dd></div><div><dt>Inspection date</dt><dd>{evidence.date}</dd></div><div><dt>Issuing source</dt><dd>{evidence.sourceName}</dd></div><div><dt>Severity</dt><dd>{evidence.severity ?? "Not assigned"}</dd></div><div><dt>Verification</dt><dd>{evidence.verification === "officially-verified" ? "Officially verified" : evidence.verification}</dd></div></dl>
+            <div className="report-record-notice"><strong>Source summary</strong><span>{sampleData ? "This view contains sample finding information, not an original regulator record." : "This view shows the finding information available in the connected record. It is not a copy of the original report document."}</span></div>
+            <dl className="report-record-fields"><div><dt>Restaurant</dt><dd>{restaurant.name}</dd></div><div><dt>Inspection date</dt><dd>{evidence.date}</dd></div><div><dt>Issuing source</dt><dd>{evidence.sourceName}</dd></div><div><dt>Severity</dt><dd>{evidence.severity ?? "Not assigned"}</dd></div><div><dt>Verification</dt><dd>{sampleData ? "Sample record" : evidence.verification === "officially-verified" ? "Officially verified" : evidence.verification}</dd></div></dl>
             <article className="report-finding-summary" id="record-summary"><span>FINDING SUMMARY</span><p>{evidence.summary}</p></article>
             {!attachedPdf && <div className="report-record-footnote">{evidence.sourceUrl ? "No PDF is attached to this record." : "No original inspection file is attached to this record."}</div>}
           </div>

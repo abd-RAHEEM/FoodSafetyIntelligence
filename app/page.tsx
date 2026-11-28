@@ -37,7 +37,6 @@ export default function Home() {
             <span><strong>{option}</strong><small>{option === "Diner" ? "Explore the restaurant map" : option === "Restaurant owner" ? "Choose a restaurant workspace" : "Manage inspection records"}</small></span>
             {role === option && <span className="role-menu-check">✓</span>}
           </button>)}
-          <p>Demo workspaces · no sign-in required</p>
         </div>}
       </div>
     </header>

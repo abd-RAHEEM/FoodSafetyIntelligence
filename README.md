@@ -11,6 +11,16 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Allow browser location access to center the map near you and sort nearby places; if permission is unavailable, the map remains centered on Hyderabad. The reset control returns to Hyderabad. The Esri World Light Gray basemap includes OpenStreetMap data, with required attribution visible on the map. Tiles need an internet connection; no map API key is needed.
 
+## Run with Docker Compose
+
+From the project directory, build and start the production container:
+
+```bash
+docker compose up --build
+```
+
+Open [http://localhost:3000](http://localhost:3000). Stop the container with `Ctrl+C`, or run `docker compose down` in another terminal. To connect a restaurant API, set `FOODTRUST_RESTAURANT_API_URL` in a local `.env` file before starting Compose.
+
 ## Data source
 
 The app uses illustrative restaurant records by default. These fixtures are kept outside the UI components in `lib/mock/restaurants.ts`; they are not live regulatory data.

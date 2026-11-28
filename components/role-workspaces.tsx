@@ -94,9 +94,11 @@ export default function RoleWorkspace({ role, onBack }: { role: WorkspaceRole; o
   if (error) return <section className="workspace-empty" role="alert"><h1>Workspace data unavailable</h1><p>{error}</p><button className="owner-action" onClick={() => window.location.reload()}>Reload workspace</button></section>;
   if (!data) return <section className="workspace-empty" role="status"><span className="loading-spinner" /><p>Loading workspace information…</p></section>;
 
+  const sampleData = data.dataSource === "illustrative";
+
   if (role === "owner" && !selected) {
     return <section className="owner-picker-screen">
-      <div className="workspace-topline"><button className="quiet-button" onClick={onBack}>← Back to map</button><span className={`data-mode ${data.dataSource}`}>{data.dataSource === "api" ? "Connected API" : "Illustrative data"}</span></div>
+      <div className="workspace-topline"><button className="quiet-button" onClick={onBack}>← Back to map</button><span className={`data-mode ${data.dataSource}`}>{sampleData ? "Sample restaurant data" : "Connected API"}</span></div>
       <h1>Choose a restaurant</h1>
       <div className="owner-restaurant-grid">{restaurants.map((restaurant) => <button key={restaurant.id} className="owner-restaurant-choice" onClick={() => setSelectedId(restaurant.id)}>
         <span className="owner-choice-monogram">{restaurant.name.charAt(0)}</span>
@@ -110,7 +112,7 @@ export default function RoleWorkspace({ role, onBack }: { role: WorkspaceRole; o
     const signals = selected.evidence.filter((item) => item.type === "news" || item.verification === "unverified");
     const reviews = selected.reviews.filter((review) => review.verifiedVisit && review.evidenceAttached);
     return <section className="owner-workspace">
-      <div className="workspace-topline"><button className="quiet-button" onClick={onBack}>← Back to map</button><button className="quiet-button" onClick={() => setSelectedId(null)}>Switch restaurant</button></div>
+      <div className="workspace-topline"><button className="quiet-button" onClick={onBack}>← Back to map</button><div className="workspace-topline-actions">{sampleData && <span className="data-mode illustrative">Sample data</span>}<button className="quiet-button" onClick={() => setSelectedId(null)}>Switch restaurant</button></div></div>
       <header className="workspace-page-heading"><div><h1>{selected.name}</h1><p>{selected.area}</p></div></header>
       <div className="owner-kpis">
         <article><span>Current indicator</span><strong>{selected.riskScore ?? "—"}<small>/100</small></strong><em>{selected.grade ? `Grade ${selected.grade}` : "Not enough official evidence"}</em></article>
@@ -145,7 +147,7 @@ export default function RoleWorkspace({ role, onBack }: { role: WorkspaceRole; o
         </section>
         <aside className="workspace-panel owner-trends-panel">
           <p className="workspace-kicker">PUBLIC INFORMATION</p><h2>Recent activity</h2>
-          {selected.evidence.slice(0, 4).map((item) => <div className="owner-activity-row" key={item.id}><span className={`activity-marker evidence-${item.verification}`} /><div><strong>{item.type === "inspection" ? item.verification === "officially-verified" ? "Official inspection record" : "Unverified inspection record" : item.type === "corrective-action" ? "Corrective action update" : item.type === "news" ? "News coverage signal" : "Public feedback signal"}</strong><p>{item.summary}</p><small>{item.date} · {item.verification === "officially-verified" || item.verification === "verified-corrective-action" ? "Verified source" : "Unverified source"}</small></div></div>)}
+          {selected.evidence.slice(0, 4).map((item) => <div className="owner-activity-row" key={item.id}><span className={`activity-marker evidence-${item.verification}`} /><div><strong>{sampleData && item.type === "inspection" ? "Sample inspection record" : item.type === "inspection" ? item.verification === "officially-verified" ? "Official inspection record" : "Unverified inspection record" : item.type === "corrective-action" ? "Corrective action update" : item.type === "news" ? "News coverage signal" : "Public feedback signal"}</strong><p>{item.summary}</p><small>{item.date} · {sampleData ? "Sample source" : item.verification === "officially-verified" || item.verification === "verified-corrective-action" ? "Verified source" : "Unverified source"}</small></div></div>)}
         </aside>
       </div>
     </section>;
@@ -154,15 +156,15 @@ export default function RoleWorkspace({ role, onBack }: { role: WorkspaceRole; o
   const suggestedRestaurant = selected ?? restaurants.find((item) => item.lastInspectionDate) ?? restaurants[0];
   return <section className="official-workspace">
     <div className="workspace-topline"><button className="quiet-button" onClick={onBack}>← Back to map</button></div>
-    <header className="workspace-page-heading"><div><p className="workspace-kicker">FOOD SAFETY OFFICIAL</p><h1>Inspection records</h1></div></header>
+    <header className="workspace-page-heading"><div><p className="workspace-kicker">FOOD SAFETY OFFICIAL</p><h1>Inspection records</h1></div>{sampleData && <span className="data-mode illustrative">Sample data</span>}</header>
     <div className="official-kpis"><article><span>Records in this workspace</span><strong>{allInspections.length}</strong></article><article><span>Waiting for review</span><strong>{draftSaved ? 1 : 0}</strong></article><article><span>Follow-up priorities</span><strong>{priorities.length}</strong></article></div>
     <div className="workspace-tabs official-tabs" role="tablist" aria-label="Official tools">
       <button role="tab" aria-selected={officialTab === "records"} className={officialTab === "records" ? "selected" : ""} onClick={() => setOfficialTab("records")}>Inspection records</button>
       <button role="tab" aria-selected={officialTab === "upload"} className={officialTab === "upload" ? "selected" : ""} onClick={() => setOfficialTab("upload")}>Upload & extract</button>
       <button role="tab" aria-selected={officialTab === "priorities"} className={officialTab === "priorities" ? "selected" : ""} onClick={() => setOfficialTab("priorities")}>Follow-up priorities</button>
     </div>
-    {officialTab === "records" && <section className="workspace-panel official-records-panel"><div className="owner-panel-head"><div><p className="workspace-kicker">OFFICIAL SOURCES ONLY</p><h2>{officialRestaurantFilter ? `Records · ${restaurants.find((item) => item.id === officialRestaurantFilter)?.name}` : "Recent inspection records"}</h2></div>{officialRestaurantFilter ? <button className="quiet-button" onClick={() => setOfficialRestaurantFilter(null)}>Show all records</button> : <span className="verified-count"><i /> Verified source</span>}</div>
-      <div className="inspection-table-wrap"><table className="inspection-table"><thead><tr><th>Restaurant</th><th>Inspection date</th><th>Finding summary</th><th>Severity</th><th>Record status</th></tr></thead><tbody>{visibleInspections.map((record) => <tr key={record.id}><td><strong>{record.restaurantName}</strong></td><td>{record.date}</td><td>{record.summary}</td><td>{record.severity ?? "Not assigned"}</td><td><span className="official-verified-tag">✓ Verified</span></td></tr>)}</tbody></table></div>
+    {officialTab === "records" && <section className="workspace-panel official-records-panel"><div className="owner-panel-head"><div><p className="workspace-kicker">{sampleData ? "SAMPLE RECORDS" : "OFFICIAL SOURCES ONLY"}</p><h2>{officialRestaurantFilter ? `Records · ${restaurants.find((item) => item.id === officialRestaurantFilter)?.name}` : "Recent inspection records"}</h2></div>{officialRestaurantFilter ? <button className="quiet-button" onClick={() => setOfficialRestaurantFilter(null)}>Show all records</button> : sampleData ? <span className="sample-record-tag">Sample records</span> : <span className="verified-count"><i /> Verified source</span>}</div>
+      <div className="inspection-table-wrap"><table className="inspection-table"><thead><tr><th>Restaurant</th><th>Inspection date</th><th>Finding summary</th><th>Severity</th><th>Record status</th></tr></thead><tbody>{visibleInspections.map((record) => <tr key={record.id}><td><strong>{record.restaurantName}</strong></td><td>{record.date}</td><td>{record.summary}</td><td>{record.severity ?? "Not assigned"}</td><td><span className={sampleData ? "sample-record-tag" : "official-verified-tag"}>{sampleData ? "Sample record" : "✓ Verified"}</span></td></tr>)}</tbody></table></div>
       {draftSaved && <p className="draft-saved-note">A reviewed upload draft is saved locally. It has not been published as an official record.</p>}
     </section>}
     {officialTab === "upload" && <section className="official-upload-grid">
