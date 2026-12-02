@@ -9,11 +9,9 @@ Food Safety Intelligence is a multilingual, evidence-aware platform for making r
 
 ---
 
-## Team
+## Team members
+[MD Salman](https://github.com/mdsalman031) | [Sheikh Abdullah](https://github.com/sheikhabd22) | [Akber Hussain](https://github.com/AKBER-HUSSAIN)
 
-- **X**
-- **Y**
-- **Z**
 
 ---
 
