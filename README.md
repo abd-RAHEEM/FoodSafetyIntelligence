@@ -6,7 +6,6 @@ DATANYX'26 was a 24-hour National Datathon held on 28–29 November 2026 at MJCE
 
 Food Safety Intelligence is a multilingual, evidence-aware platform for making restaurant inspection and public-safety information easier to discover, verify, and act on. It combines geospatial restaurant discovery, inspection-report OCR, record-grounded AI assistance, role-based operational workspaces, and source-integrity controls in a deployable full-stack system.
 
-> This project is not presented as an autonomous regulator or a verified certification engine. The application distinguishes official, dataset-declared, corroborated, and unverified records and prevents unsupported findings from being generated or displayed as facts.
 
 ---
 
