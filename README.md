@@ -1,6 +1,8 @@
 # Food Safety Intelligence
 
-**Datanyx ’26 Hackathon Project**
+**Built for [DATANYX'26](https://www.datanyx.in) · UrbanTech Track**
+
+DATANYX'26 was a 24-hour National Datathon held on 28–29 November 2026 at MJCET, Hyderabad. This project was developed under the event's UrbanTech track.
 
 Food Safety Intelligence is a multilingual, evidence-aware platform for making restaurant inspection and public-safety information easier to discover, verify, and act on. It combines geospatial restaurant discovery, inspection-report OCR, record-grounded AI assistance, role-based operational workspaces, and source-integrity controls in a deployable full-stack system.
 
